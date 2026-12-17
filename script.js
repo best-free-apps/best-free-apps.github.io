@@ -1,186 +1,19 @@
-// =========================================================
-// ПЛАВНАЯ ПРОКРУТКА
-// =========================================================
-
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-
-    anchor.addEventListener('click', function (e) {
-
-        const href = this.getAttribute('href');
-
-        // "#" используется для пока неактивной кнопки Google Play.
-        if (!href || href === '#') {
-            return;
-        }
-
-        const target = document.querySelector(href);
-
-        if (target) {
-
-            e.preventDefault();
-
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-
-        }
-
-    });
-
-});
-
-
-// =========================================================
-// АНИМАЦИЯ ЭЛЕМЕНТОВ ПРИ ПРОКРУТКЕ
-// =========================================================
-
-const animatedElements = document.querySelectorAll(
-    '.feature-card, ' +
-    '.screenshot-card, ' +
-    '.stat-item, ' +
-    '.network-chips span'
-);
-
-
-const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-).matches;
-
-
-if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-
-    const observerOptions = {
-        threshold: 0.08,
-        rootMargin: '0px 0px -40px 0px'
+// Показываем заглушку, если иконка приложения отсутствует.
+document.querySelectorAll('.app-icon img').forEach((image) => {
+    const hideBrokenImage = () => {
+        image.hidden = true;
     };
 
+    image.addEventListener('error', hideBrokenImage, { once: true });
 
-    const observer = new IntersectionObserver((entries, observer) => {
+    if (image.complete && image.naturalWidth === 0) {
+        hideBrokenImage();
+    }
+});
 
-        entries.forEach(entry => {
+// Автоматически обновляем год в подвале сайта.
+const year = document.getElementById('year');
 
-            if (entry.isIntersecting) {
-
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-
-                observer.unobserve(entry.target);
-
-            }
-
-        });
-
-    }, observerOptions);
-
-
-    animatedElements.forEach((element, index) => {
-
-        element.style.opacity = '0';
-
-        element.style.transform = 'translateY(25px)';
-
-        element.style.transition =
-            'opacity 0.6s ease, transform 0.6s ease';
-
-        const delay = (index % 6) * 50;
-
-        element.style.transitionDelay = `${delay}ms`;
-
-        observer.observe(element);
-
-    });
-
-} else {
-
-    animatedElements.forEach(element => {
-
-        element.style.opacity = '1';
-        element.style.transform = 'none';
-
-    });
-
+if (year) {
+    year.textContent = new Date().getFullYear();
 }
-
-
-// =========================================================
-// ПОДСВЕТКА АКТИВНОГО ПРИЛОЖЕНИЯ В МЕНЮ
-// =========================================================
-
-const metroSection = document.querySelector('#metro');
-const cameraSection = document.querySelector('#camera');
-
-const metroNavLink = document.querySelector(
-    '.app-nav a[href="#metro"]'
-);
-
-const cameraNavLink = document.querySelector(
-    '.app-nav a[href="#camera"]'
-);
-
-
-function updateNavigation() {
-
-    if (
-        !metroSection ||
-        !cameraSection ||
-        !metroNavLink ||
-        !cameraNavLink
-    ) {
-        return;
-    }
-
-
-    const scrollPosition =
-        window.scrollY + (window.innerHeight * 0.35);
-
-
-    const metroTop = metroSection.offsetTop;
-    const cameraTop = cameraSection.offsetTop;
-
-
-    // Пока пользователь находится во вступительном блоке,
-    // активные пункты меню не показываем.
-
-    if (scrollPosition < metroTop) {
-
-        metroNavLink.classList.remove('active');
-        cameraNavLink.classList.remove('active');
-
-        return;
-    }
-
-
-    // Раздел «Умная Камера»
-
-    if (scrollPosition >= cameraTop) {
-
-        metroNavLink.classList.remove('active');
-        cameraNavLink.classList.add('active');
-
-        return;
-    }
-
-
-    // Раздел метро Санкт-Петербурга
-
-    metroNavLink.classList.add('active');
-    cameraNavLink.classList.remove('active');
-
-}
-
-
-window.addEventListener(
-    'scroll',
-    updateNavigation,
-    { passive: true }
-);
-
-
-window.addEventListener(
-    'resize',
-    updateNavigation
-);
-
-
-updateNavigation();
